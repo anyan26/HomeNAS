@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HomeNAS</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="topbar">
+        <div>
+          <h1>HomeNAS</h1>
+          <p id="machineMeta">Loading machine status...</p>
+        </div>
+        <div class="mode-switch" role="group" aria-label="Machine mode">
+          <button id="serverMode" type="button">Server</button>
+          <button id="clientMode" type="button">Client</button>
+        </div>
+      </section>
+
+      <section class="layout">
+        <aside class="panel">
+          <h2>Current Machine</h2>
+          <label class="server-only unset-visible">
+            Server name
+            <input id="serverName" type="text" maxlength="80" autocomplete="off">
+          </label>
+          <button id="saveServer" class="primary" type="button">Set this machine as server</button>
+          <button id="saveClient" type="button">Set this machine as client</button>
+          <div class="address-box server-only">
+            <span>Server address</span>
+            <strong id="serverAddress">Not generated yet</strong>
+            <button id="copyAddress" type="button">Copy address</button>
+          </div>
+          <div class="token-box server-only">
+            <span>One-time password</span>
+            <code id="serverPairingPassword">Set server mode to generate one</code>
+            <small id="pairingState">Not active</small>
+          </div>
+          <div class="server-only password-setter">
+            <label>
+              Set pairing password
+              <input id="newPairingPassword" type="password" minlength="8" maxlength="64" autocomplete="new-password">
+            </label>
+            <button id="setPairingPassword" type="button">Save encrypted password</button>
+          </div>
+        </aside>
+
+        <section class="workspace server-dashboard server-only">
+          <div class="view active">
+            <h2>Server Ready</h2>
+            <p class="hint">Give a client the server address and the displayed one-time password. The password is stored locally encrypted and can be reset above.</p>
+            <div class="server-facts">
+              <div>
+                <span>Hosted files folder</span>
+                <strong id="filesPath">...</strong>
+              </div>
+              <div>
+                <span>Allowed commands</span>
+                <strong id="allowedCommandSummary">...</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="workspace tools-workspace">
+          <div class="tabs" role="tablist">
+            <button class="active client-tab" data-view="connect" type="button">Connect</button>
+            <button class="shared-tab" data-view="files" type="button">Files</button>
+            <button class="shared-tab" data-view="tasks" type="button">Run</button>
+            <button class="client-tab" data-view="install" type="button">Install</button>
+          </div>
+
+          <div id="connect" class="view active client-view">
+            <h2>Client Connection</h2>
+            <div class="connect-grid">
+              <label>
+                Server host
+                <input id="clientHost" type="text" placeholder="192.168.1.25" autocomplete="off">
+              </label>
+              <label>
+                Server port
+                <input id="clientPort" type="number" min="1" max="65535" step="1" placeholder="8787" autocomplete="off">
+              </label>
+              <label>
+                Full server address
+                <input id="clientAddress" type="url" placeholder="http://192.168.1.25:8787" autocomplete="off">
+              </label>
+              <label>
+                One-time password
+                <input id="pairingPassword" type="password" autocomplete="one-time-code">
+              </label>
+            </div>
+            <div class="actions">
+              <button id="pairServer" class="primary" type="button">Pair and remember</button>
+              <button id="testServer" type="button">Test connection</button>
+            </div>
+            <label>
+              Saved access key
+              <input id="clientToken" type="password" autocomplete="off">
+            </label>
+            <div class="password-setter">
+              <label>
+                Set remote pairing password
+                <input id="remotePairingPassword" type="password" minlength="8" maxlength="64" autocomplete="new-password">
+              </label>
+              <button id="setRemotePairingPassword" type="button">Save remote password</button>
+            </div>
+            <div>
+              <h2>Connected Servers</h2>
+              <div id="connectedServers" class="server-list"></div>
+            </div>
+            <p class="hint">The client stores this server address and key locally so macOS and iOS browsers reconnect automatically.</p>
+          </div>
+
+          <div id="files" class="view">
+            <h2>Host Files</h2>
+            <div class="upload-row">
+              <input id="filePicker" type="file">
+              <input id="remotePath" type="text" placeholder="Optional folder/name.ext">
+              <button id="uploadFile" class="primary" type="button">Upload</button>
+            </div>
+            <div id="fileList" class="file-list"></div>
+          </div>
+
+          <div id="tasks" class="view">
+            <h2>Run Things</h2>
+            <div class="task-grid" id="commandButtons"></div>
+            <pre id="taskOutput">Choose an allowed command to run on the server.</pre>
+          </div>
+
+          <div id="install" class="view client-view">
+            <h2>Install Things</h2>
+            <div class="upload-row">
+              <input id="packageName" type="text" placeholder="Package or tool name">
+              <button id="requestInstall" class="primary" type="button">Request install</button>
+            </div>
+            <p class="hint">This prototype logs install requests through the server API. Real package installs should use per-platform allowlists and confirmation.</p>
+            <pre id="installOutput">No install request yet.</pre>
+          </div>
+        </section>
+      </section>
+    </main>
+    <div id="toast" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
